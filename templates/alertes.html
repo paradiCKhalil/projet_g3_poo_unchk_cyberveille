@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Gestion des Alertes</h1>
+        <p>Consultez et gérez les alertes de sécurité</p>
+    </div>
+
+    {% if utilisateur.role == "analyste" or utilisateur.role == "administrateur" %}
+    <div class="alert-form-section">
+        <h2>Créer une nouvelle alerte</h2>
+        <form class="alert-form" onsubmit="creerAlerte(event)">
+            <div class="form-group">
+                <label for="titre">Titre :</label>
+                <input type="text" id="titre" name="titre" required class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="description">Description :</label>
+                <textarea id="description" name="description" required class="form-input" rows="4"></textarea>
+            </div>
+            <div class="form-group">
+                <label for="niveau">Niveau :</label>
+                <select id="niveau" name="niveau" required class="form-select">
+                    <option value="faible">Faible</option>
+                    <option value="moyen">Moyen</option>
+                    <option value="élevé">Élevé</option>
+                    <option value="critique">Critique</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="source_id">Source :</label>
+                <select id="source_id" name="source_id" required class="form-select">
+                    {% for source in sources %}
+                    <option value="{{ source.id }}">{{ source.nom }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary">Créer l'alerte</button>
+        </form>
+    </div>
+    {% endif %}
+
+    <div class="alerts-list-section">
+        <h2>Liste des Alertes</h2>
+        <div class="alerts-list">
+            {% for alerte in alertes %}
+            <div class="alert-item {{ alerte.niveau.value if alerte.niveau.value else alerte.niveau }}">
+                <div class="alert-header">
+                    <h4>{{ alerte.titre }}</h4>
+                    <span class="alert-level {{ alerte.niveau.value if alerte.niveau.value else alerte.niveau }}">
+                        {{ alerte.niveau.value if alerte.niveau.value else alerte.niveau }}
+                    </span>
+                </div>
+                <p>{{ alerte.description }}</p>
+                <div class="alert-meta">
+                    <span>Source: {{ alerte.source_id }}</span>
+                    <span>Statut: {{ alerte.statut.value if alerte.statut.value else alerte.statut }}</span>
+                    <span>Date: {{ alerte.date_creation.strftime('%d/%m/%Y %H:%M') }}</span>
+                </div>
+                {% if utilisateur.role == "analyste" and alerte.statut.value == "en_attente" %}
+                <div class="alert-actions">
+                    <button class="btn btn-success" onclick="validerAlerte({{ alerte.id }})">Valider</button>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+async function creerAlerte(event) {
+    event.preventDefault();
+    const formData = {
+        titre: document.getElementById('titre').value,
+        description: document.getElementById('description').value,
+        niveau: document.getElementById('niveau').value,
+        source_id: parseInt(document.getElementById('source_id').value)
+    };
+    
+    try {
+        const response = await fetch('/api/alertes', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(formData)
+        });
+        
+        if (response.ok) {
+            alert('Alerte créée avec succès!');
+            window.location.reload();
+        }
+    } catch (error) {
+        console.error('Erreur création alerte:', error);
+        alert('Erreur lors de la création de l\'alerte');
+    }
+}
+
+async function validerAlerte(alerteId) {
+    try {
+        const response = await fetch(`/api/alertes/${alerteId}/valider`, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ analyste_id: 2 }) // ID de l'analyste connecté
+        });
+        
+        if (response.ok) {
+            alert('Alerte validée avec succès!');
+            window.location.reload();
+        }
+    } catch (error) {
+        console.error('Erreur validation alerte:', error);
+        alert('Erreur lors de la validation de l\'alerte');
+    }
+}
+</script>
+{% endblock %}

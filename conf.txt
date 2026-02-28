@@ -1,0 +1,20 @@
+projet_g3_poo_unchkhalilSeck/
+├── main.py
+├── requirements.txt
+├── static/
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       └── script.js
+├── templates/
+│   ├── base.html
+│   ├── dashboard.html
+│   ├── alertes.html
+│   ├── rapports.html
+│   └── login.html
+└── models/
+    ├── __init__.py
+    ├── utilisateur.py
+    ├── alerte.py
+    ├── rapport.py
+    └── source.py

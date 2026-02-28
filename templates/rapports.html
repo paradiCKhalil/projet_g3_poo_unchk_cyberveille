@@ -1,0 +1,98 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Rapports de Sécurité</h1>
+        <p>Générez et consultez les rapports de cyberveille</p>
+    </div>
+
+    {% if utilisateur.role == "analyste" or utilisateur.role == "administrateur" %}
+    <div class="report-form-section">
+        <h2>Générer un nouveau rapport</h2>
+        <div class="report-form">
+            <div class="form-group">
+                <label for="titre">Titre :</label>
+                <input type="text" id="titre" name="titre" required class="form-input" placeholder="Rapport de sécurité">
+            </div>
+            <div class="form-group">
+                <label for="periode_debut">Période début :</label>
+                <input type="date" id="periode_debut" name="periode_debut" required class="form-input">
+            </div>
+            <div class="form-group">
+                <label for="periode_fin">Période fin :</label>
+                <input type="date" id="periode_fin" name="periode_fin" required class="form-input">
+            </div>
+            <button type="button" class="btn btn-primary" onclick="creerRapport()">Générer le rapport</button>
+        </div>
+    </div>
+    {% endif %}
+
+    <div class="reports-list-section">
+        <h2>Rapports Existants</h2>
+        <div class="reports-list">
+            {% for rapport in rapports %}
+            <div class="report-item">
+                <div class="report-header">
+                    <h4>{{ rapport.titre }}</h4>
+                    <span class="report-status {{ 'valide' if rapport.valide else 'en-attente' }}">
+                        {{ 'Validé' if rapport.valide else 'En attente' }}
+                    </span>
+                </div>
+                <div class="report-meta">
+                    <span>Période: {{ rapport.periode_debut.strftime('%d/%m/%Y') }} - {{ rapport.periode_fin.strftime('%d/%m/%Y') }}</span>
+                    <span>Généré le: {{ rapport.date_generation.strftime('%d/%m/%Y %H:%M') }}</span>
+                </div>
+                <p class="report-content">{{ rapport.contenu }}</p>
+                <div class="report-actions">
+                    <button class="btn btn-secondary">Exporter PDF</button>
+                    {% if not rapport.valide and utilisateur.role == "analyste" %}
+                    <button class="btn btn-success">Valider</button>
+                    {% endif %}
+                </div>
+            </div>
+            {% else %}
+            <div class="no-reports">
+                <p>Aucun rapport généré pour le moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<script>
+// Pré-remplir le formulaire avec des valeurs par défaut
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const today = now.toISOString().split('T')[0];
+    
+    // Date de fin = aujourd'hui
+    document.getElementById('periode_fin').value = today;
+    
+    // Date de début = il y a 30 jours
+    const debut = new Date(now);
+    debut.setDate(now.getDate() - 30);
+    document.getElementById('periode_debut').value = debut.toISOString().split('T')[0];
+    
+    // Titre par défaut
+    const mois = now.toLocaleString('fr-FR', { month: 'long' });
+    const annee = now.getFullYear();
+    document.getElementById('titre').value = `Rapport de sécurité ${mois} ${annee}`;
+});
+
+function creerRapport() {
+    const titre = document.getElementById('titre').value;
+    const periode_debut = document.getElementById('periode_debut').value;
+    const periode_fin = document.getElementById('periode_fin').value;
+    
+    if (!titre || !periode_debut || !periode_fin) {
+        alert('Veuillez remplir tous les champs');
+        return;
+    }
+    
+    alert('Fonctionnalité de génération de rapport en cours de développement\n\n' +
+          `Titre: ${titre}\n` +
+          `Période: ${periode_debut} à ${periode_fin}`);
+}
+</script>
+{% endblock %}

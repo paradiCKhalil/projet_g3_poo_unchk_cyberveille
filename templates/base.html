@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>groupe3Project_poo_ - Cyberveille PME</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <h2>unchk_G3_S1_M1_sriv</h2>
+            </div>
+            <div class="nav-menu">
+                {% if utilisateur %}
+                <a href="/dashboard" class="nav-link">Dashboard</a>
+                <a href="/alertes" class="nav-link">Alertes</a>
+                <a href="/rapports" class="nav-link">Rapports</a>
+                <span class="user-info">Connecté en tant que {{ utilisateur.nom }} ({{ utilisateur.role }})</span>
+                <a href="/logout" class="nav-link logout">Déconnexion</a>
+                {% endif %}
+            </div>
+        </div>
+    </nav>
+
+    <main class="main-content">
+        {% block content %}{% endblock %}
+    </main>
+
+    <footer class="footer">
+        <div class="footer-content">
+            <p>Projet COO/POO - Groupe 3 - Université Numérique Cheikh Hamidou Kane</p>
+            <p>Année universitaire 2024-2025</p>
+        </div>
+    </footer>
+
+    <script src="/static/js/script.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+</body>
+</html>

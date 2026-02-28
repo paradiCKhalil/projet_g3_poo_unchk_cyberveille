@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Tableau de Bord Cyberveille</h1>
+        <p>Vue d'ensemble de la sécurité de votre PME</p>
+    </div>
+
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-info">
+                <h3>{{ stats.total_alertes }}</h3>
+                <p>Alertes totales</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-info">
+                <h3>{{ stats.alertes_en_attente }}</h3>
+                <p>En attente</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-info">
+                <h3>{{ stats.alertes_critiques }}</h3>
+                <p>Critiques</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon"></div>
+            <div class="stat-info">
+                <h3>{{ stats.rapports_generes }}</h3>
+                <p>Rapports générés</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Graphiques -->
+    <div class="charts-grid">
+        <!-- Graphique 1: Répartition par niveau -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Niveaux de Criticité</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="chartNiveaux"></canvas>
+            </div>
+        </div>
+
+        <!-- Graphique 2: Statut des alertes -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Statut des Alertes</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="chartStatuts"></canvas>
+            </div>
+        </div>
+
+        <!-- Graphique 3: Évolution temporelle -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Évolution Hebdomadaire</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="chartEvolution"></canvas>
+            </div>
+        </div>
+
+        <!-- Graphique 4: Analyse des sources -->
+        <div class="chart-card">
+            <div class="chart-header">
+                <h3>Analyse des Sources</h3>
+            </div>
+            <div class="chart-container">
+                <canvas id="chartSources"></canvas>
+            </div>
+        </div>
+    </div>
+
+    <div class="recent-alerts">
+        <h2>Alertes Récentes</h2>
+        <div class="alerts-list">
+            {% for alerte in alertes_recentes %}
+            <div class="alert-item {{ alerte.niveau }}">
+                <div class="alert-header">
+                    <h4>{{ alerte.titre }}</h4>
+                    <span class="alert-level {{ alerte.niveau }}">{{ alerte.niveau }}</span>
+                </div>
+                <p>{{ alerte.description }}</p>
+                <div class="alert-meta">
+                    <span>Source: {{ alerte.source_id }}</span>
+                    <span>Statut: {{ alerte.statut }}</span>
+                    <span>Date: {{ alerte.date_creation.strftime('%d/%m/%Y %H:%M') }}</span>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<!-- Inclure Chart.js depuis CDN -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<!-- Initialiser les graphiques -->
+<script>
+// Données pour les graphiques
+const statsData = {
+    total_alertes: {{ stats.total_alertes }},
+    alertes_en_attente: {{ stats.alertes_en_attente }},
+    alertes_critiques: {{ stats.alertes_critiques }},
+    rapports_generes: {{ stats.rapports_generes }},
+    alertes_faibles: 2,
+    alertes_moyennes: 3,
+    alertes_elevees: 1,
+    alertes_validees: 4,
+    alertes_rejetees: 0
+};
+
+// Initialiser les graphiques quand la page est chargée
+document.addEventListener('DOMContentLoaded', function() {
+    if (typeof initCharts === 'function') {
+        initCharts(statsData);
+    }
+});
+</script>
+{% endblock %}

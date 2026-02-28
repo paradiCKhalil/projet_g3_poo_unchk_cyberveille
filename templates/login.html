@@ -1,0 +1,31 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="login-container">
+    <div class="login-card">
+        <div class="login-header">
+            <h1>projet_g3_poo_</h1>
+            <p>Application de Cyberveille pour PME</p>
+        </div>
+        
+        <form method="post" action="/login" class="login-form">
+            <div class="form-group">
+                <label for="email">Email :</label>
+                <select id="email" name="email" required class="form-select">
+                    <option value="">Choisir un utilisateur...</option>
+                    <option value="admin@pme.com">Admin System (Administrateur)</option>
+                    <option value="analyste@pme.com">Analyste Securite (Analyste)</option>
+                    <option value="employe@pme.com">Employe PME (Employé)</option>
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary">Se connecter</button>
+        </form>
+        
+        <div class="login-info">
+            <p><strong>Note :</strong> Nous utilison ici une authentification simplifiée avec la méthode MAGICLINK. 
+                Sélectionnez simplement un profil pour vous connecter.</p>
+        </div>
+    </div>
+</div>
+{% endblock %}

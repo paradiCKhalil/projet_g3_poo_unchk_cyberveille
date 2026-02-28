@@ -1,0 +1,346 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="dashboard-container">
+    <div class="dashboard-header">
+        <h1>Tableau de Bord RSI</h1>
+        <p>Interface Responsable du Système d'Information</p>
+    </div>
+
+    <!-- Statistiques RSI -->
+    <div class="stats-grid">
+        <div class="stat-card">
+            <div class="stat-icon">📋</div>
+            <div class="stat-info">
+                <h3>{{ stats.mes_demandes }}</h3>
+                <p>Mes demandes</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">👁️</div>
+            <div class="stat-info">
+                <h3>{{ stats.alertes_visibles }}</h3>
+                <p>Alertes visibles</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">📊</div>
+            <div class="stat-info">
+                <h3>{{ stats.rapports_visibles }}</h3>
+                <p>Rapports visibles</p>
+            </div>
+        </div>
+        
+        <div class="stat-card">
+            <div class="stat-icon">⚙️</div>
+            <div class="stat-info">
+                <h3>{{ stats.total_alertes }}</h3>
+                <p>Total alertes</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section Demande de Rapport -->
+    <div class="rsi-section">
+        <h2>📋 Demander un Rapport</h2>
+        <div class="demande-form">
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="titre_demande">Titre du rapport :</label>
+                    <input type="text" id="titre_demande" class="form-input" placeholder="Ex: Rapport de sécurité Q1 2024">
+                </div>
+                
+                <div class="form-group">
+                    <label for="type_rapport">Type de rapport :</label>
+                    <select id="type_rapport" class="form-select">
+                        <option value="securite">Sécurité</option>
+                        <option value="performance">Performance</option>
+                        <option value="conformite">Conformité</option>
+                        <option value="audit">Audit</option>
+                        <option value="incident">Incident</option>
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="periode_debut_demande">Période début :</label>
+                    <input type="datetime-local" id="periode_debut_demande" class="form-input">
+                </div>
+                
+                <div class="form-group">
+                    <label for="periode_fin_demande">Période fin :</label>
+                    <input type="datetime-local" id="periode_fin_demande" class="form-input">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label for="description_demande">Description :</label>
+                <textarea id="description_demande" class="form-input" rows="3" placeholder="Décrivez les éléments spécifiques que vous souhaitez voir dans le rapport..."></textarea>
+            </div>
+            
+            <div class="form-group">
+                <label for="priorite_demande">Priorité :</label>
+                <select id="priorite_demande" class="form-select">
+                    <option value="faible">Faible</option>
+                    <option value="moyenne" selected>Moyenne</option>
+                    <option value="élevée">Élevée</option>
+                    <option value="critique">Critique</option>
+                </select>
+            </div>
+            
+            <button class="btn btn-primary" onclick="creerDemandeRapport()">📨 Soumettre la demande</button>
+        </div>
+    </div>
+
+    <!-- Section Gestion de la Visibilité -->
+    <div class="rsi-section">
+        <h2>👁️ Gestion de la Visibilité</h2>
+        
+        <!-- Gestion des Alertes -->
+        <div class="visibility-section">
+            <h3>📢 Alertes</h3>
+            <div class="visibility-list">
+                {% for alerte in alertes %}
+                <div class="visibility-item">
+                    <div class="visibility-info">
+                        <strong>{{ alerte.titre }}</strong>
+                        <span class="niveau {{ alerte.niveau }}">{{ alerte.niveau }}</span>
+                        <span class="date">{{ alerte.date_creation.strftime('%d/%m/%Y') }}</span>
+                    </div>
+                    <div class="visibility-actions">
+                        {% if not alerte.masquee %}
+                        <button class="btn btn-warning btn-sm" onclick="masquerAlerte({{ alerte.id }})">Masquer</button>
+                        {% else %}
+                        <button class="btn btn-success btn-sm" onclick="afficherAlerte({{ alerte.id }})">Afficher</button>
+                        <span class="badge masquee">Masquée</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+        
+        <!-- Gestion des Rapports -->
+        <div class="visibility-section">
+            <h3>📊 Rapports</h3>
+            <div class="visibility-list">
+                {% for rapport in rapports %}
+                <div class="visibility-item">
+                    <div class="visibility-info">
+                        <strong>{{ rapport.titre }}</strong>
+                        <span class="date">{{ rapport.date_generation.strftime('%d/%m/%Y') }}</span>
+                    </div>
+                    <div class="visibility-actions">
+                        {% if not rapport.masque %}
+                        <button class="btn btn-warning btn-sm" onclick="masquerRapport({{ rapport.id }})">Masquer</button>
+                        {% else %}
+                        <button class="btn btn-success btn-sm" onclick="afficherRapport({{ rapport.id }})">Afficher</button>
+                        <span class="badge masquee">Masqué</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Mes Demandes -->
+    <div class="rsi-section">
+        <h2>📋 Mes Demandes de Rapport</h2>
+        <div class="demandes-list">
+            {% for demande in demandes %}
+            <div class="demande-item statut-{{ demande.statut }}">
+                <div class="demande-header">
+                    <h4>{{ demande.titre }}</h4>
+                    <span class="statut {{ demande.statut }}">{{ demande.statut }}</span>
+                </div>
+                <div class="demande-info">
+                    <span><strong>Type:</strong> {{ demande.type_rapport }}</span>
+                    <span><strong>Période:</strong> {{ demande.periode_debut.strftime('%d/%m/%Y') }} - {{ demande.periode_fin.strftime('%d/%m/%Y') }}</span>
+                    <span><strong>Priorité:</strong> {{ demande.priorite }}</span>
+                </div>
+                {% if demande.description %}
+                <p class="demande-description">{{ demande.description }}</p>
+                {% endif %}
+            </div>
+            {% else %}
+            <div class="no-demandes">
+                <p>Aucune demande de rapport pour le moment.</p>
+            </div>
+            {% endfor %}
+        </div>
+    </div>
+</div>
+
+<style>
+.rsi-section {
+    background: var(--white);
+    padding: 1.5rem;
+    border-radius: 12px;
+    box-shadow: var(--shadow);
+    margin-bottom: 2rem;
+}
+
+.form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+}
+
+.visibility-section {
+    margin-bottom: 2rem;
+}
+
+.visibility-section h3 {
+    margin-bottom: 1rem;
+    color: var(--gray-dark);
+}
+
+.visibility-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem;
+    border: 1px solid #eee;
+    border-radius: 8px;
+    margin-bottom: 0.5rem;
+}
+
+.visibility-info {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+}
+
+.visibility-actions {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.badge.masquee {
+    background: #ff3b30;
+    color: white;
+    padding: 0.25rem 0.5rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+.demande-item {
+    border-left: 4px solid #34c759;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    background: var(--primary-light);
+}
+
+.demande-item.statut-en_attente { border-left-color: #ffcc00; }
+.demande-item.statut-en_cours { border-left-color: #007aff; }
+.demande-item.statut-terminee { border-left-color: #34c759; }
+.demande-item.statut-annulee { border-left-color: #ff3b30; }
+
+.demande-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 0.5rem;
+}
+
+.demande-info {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+}
+
+.statut {
+    padding: 0.25rem 0.75rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 600;
+}
+
+.statut-en_attente { background: #fff3cd; color: #856404; }
+.statut-en_cours { background: #cce7ff; color: #004085; }
+.statut-terminee { background: #d4edda; color: #155724; }
+.statut-annulee { background: #f8d7da; color: #721c24; }
+
+.btn-sm {
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8rem;
+}
+</style>
+
+<script>
+// Fonctions pour les demandes de rapport
+async function creerDemandeRapport() {
+    const demande = {
+        titre: document.getElementById('titre_demande').value,
+        type_rapport: document.getElementById('type_rapport').value,
+        periode_debut: document.getElementById('periode_debut_demande').value,
+        periode_fin: document.getElementById('periode_fin_demande').value,
+        description: document.getElementById('description_demande').value,
+        priorite: document.getElementById('priorite_demande').value
+    };
+    
+    if (!demande.titre || !demande.periode_debut || !demande.periode_fin) {
+        alert('Veuillez remplir les champs obligatoires');
+        return;
+    }
+    
+    try {
+        const response = await fetch('/api/demandes-rapport', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(demande)
+        });
+        
+        if (response.ok) {
+            alert('Demande de rapport créée avec succès!');
+            window.location.reload();
+        }
+    } catch (error) {
+        console.error('Erreur:', error);
+        alert('Erreur lors de la création de la demande');
+    }
+}
+
+// Fonctions pour la visibilité
+async function masquerAlerte(alerteId) {
+    if (confirm('Masquer cette alerte pour les employés ?')) {
+        await fetch(`/api/alertes/${alerteId}/masquer`, { method: 'POST' });
+        window.location.reload();
+    }
+}
+
+async function afficherAlerte(alerteId) {
+    await fetch(`/api/alertes/${alerteId}/afficher`, { method: 'POST' });
+    window.location.reload();
+}
+
+async function masquerRapport(rapportId) {
+    if (confirm('Masquer ce rapport pour les employés ?')) {
+        await fetch(`/api/rapports/${rapportId}/masquer`, { method: 'POST' });
+        window.location.reload();
+    }
+}
+
+async function afficherRapport(rapportId) {
+    await fetch(`/api/rapports/${rapportId}/afficher`, { method: 'POST' });
+    window.location.reload();
+}
+
+// Pré-remplir les dates
+document.addEventListener('DOMContentLoaded', function() {
+    const now = new Date();
+    const fin = new Date(now);
+    const debut = new Date(now);
+    debut.setDate(now.getDate() - 30);
+    
+    document.getElementById('periode_fin_demande').value = fin.toISOString().slice(0, 16);
+    document.getElementById('periode_debut_demande').value = debut.toISOString().slice(0, 16);
+});
+</script>
+{% endblock %}
